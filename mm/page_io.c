@@ -576,6 +576,25 @@ void swap_readpage(struct page *page, bool synchronous, struct swap_iocb **plug)
 	trace_android_vh_swapin_end(folio, swapin_start);
 }
 
+#ifdef CONFIG_MEMCOMP
+/*
+ * 6.6 has no swap_read_folio(): the read entry point is
+ * swap_readpage(page, synchronous, plug).  Account the transport operation
+ * for a memcomp user folio by delegating to it.
+ */
+void swap_read_folio_memcomp(struct folio *folio, struct swap_iocb **plug)
+{
+	struct swap_info_struct *sis = swp_swap_info(folio->swap);
+	bool synchronous = sis->flags & SWP_SYNCHRONOUS_IO;
+
+	VM_BUG_ON_FOLIO(!folio_test_swapcache(folio) && !synchronous, folio);
+	VM_BUG_ON_FOLIO(!folio_test_locked(folio), folio);
+	VM_BUG_ON_FOLIO(folio_test_uptodate(folio), folio);
+
+	swap_readpage(&folio->page, synchronous, plug);
+}
+#endif
+
 void __swap_read_unplug(struct swap_iocb *sio)
 {
 	struct iov_iter from;

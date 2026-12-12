@@ -337,6 +337,9 @@ static inline int split_huge_page(struct page *page)
 	return split_huge_page_to_list(page, NULL);
 }
 void deferred_split_folio(struct folio *folio, bool partially_mapped);
+#ifdef CONFIG_MEMCOMP
+void deferred_split_folio_remapped(struct folio *folio);
+#endif
 
 void __split_huge_pmd(struct vm_area_struct *vma, pmd_t *pmd,
 		unsigned long address, bool freeze, struct folio *folio);

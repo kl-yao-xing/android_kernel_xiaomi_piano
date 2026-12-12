@@ -1,0 +1,11 @@
+--- mm/rmap.c
++++ mm/rmap.c
+@@ -1656,6 +1656,8 @@ void folio_remove_rmap_pmd(struct folio *folio, struct page *page,
+ #endif
+ }
+ 
++#include "memcomp_rmap.h"
++
+ /*
+  * @arg: enum ttu_flags will be passed to this argument
+  */

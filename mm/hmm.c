@@ -8,6 +8,7 @@
  * Refer to include/linux/hmm.h for information about heterogeneous memory
  * management or HMM for short.
  */
+#include <linux/memcomp.h>
 #include <linux/pagewalk.h>
 #include <linux/hmm.h>
 #include <linux/init.h>
@@ -271,6 +272,9 @@ static int hmm_vma_handle_pte(struct mm_walk *walk, unsigned long addr,
 			goto fault;
 
 		if (is_device_exclusive_entry(entry))
+			goto fault;
+
+		if (is_memcomp_entry(entry))
 			goto fault;
 
 		if (is_migration_entry(entry)) {

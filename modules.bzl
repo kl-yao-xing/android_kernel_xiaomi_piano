@@ -204,9 +204,7 @@ def get_kunit_modules_list(arch = None):
 
 # LINT.IfChange
 _COMMON_UNPROTECTED_MODULES_LIST = [
-    "drivers/block/zram/zram.ko",
     "kernel/kheaders.ko",
-    "mm/zsmalloc.ko",
 ]
 # LINT.ThenChange(android/abi_gki_protected_exports_aarch64)
 

@@ -5,6 +5,7 @@
 
 #define pr_fmt(fmt) KBUILD_MODNAME ": " fmt
 
+#include <linux/memcomp.h>
 #include <linux/mm.h>
 #include <linux/sched.h>
 #include <linux/sched/mm.h>
@@ -3409,6 +3410,14 @@ int split_huge_page_to_list(struct page *page, struct list_head *list)
 
 	if (folio_test_writeback(folio))
 		return -EBUSY;
+#ifdef CONFIG_MEMCOMP
+	if (is_anon && folio_test_swapbacked(folio) &&
+	    !folio_test_swapcache(folio) &&
+	    folio_memcomp_reserved(folio)) {
+		memcomp_count_split_refused(folio);
+		return -EBUSY;
+	}
+#endif
 
 	if (is_anon) {
 		/*
@@ -3663,6 +3672,17 @@ void deferred_split_folio(struct folio *folio, bool partially_mapped)
 	}
 	spin_unlock_irqrestore(&ds_queue->split_queue_lock, flags);
 }
+
+#ifdef CONFIG_MEMCOMP
+/*
+ * 6.6 does not track partially-mapped anonymous folios the way 6.12 does:
+ * there is no folio_test_partially_mapped()/MTHP_STAT_NR_ANON_PARTIALLY_MAPPED,
+ * so there is nothing to undo when memcomp puts the PTEs back.
+ */
+void deferred_split_folio_remapped(struct folio *folio)
+{
+}
+#endif
 
 static unsigned long deferred_split_count(struct shrinker *shrink,
 		struct shrink_control *sc)

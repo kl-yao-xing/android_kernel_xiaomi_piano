@@ -1,0 +1,10 @@
+--- fs/proc/task_mmu.c
++++ fs/proc/task_mmu.c
+@@ -15,6 +15,7 @@
+ #include <linux/swap.h>
+ #include <linux/sched/mm.h>
+ #include <linux/swapops.h>
++#include <linux/memcomp.h>
+ #include <linux/mmu_notifier.h>
+ #include <linux/page_idle.h>
+ #include <linux/shmem_fs.h>

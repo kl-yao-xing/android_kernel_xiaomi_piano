@@ -1,0 +1,16 @@
+--- mm/shmem.c
++++ mm/shmem.c
+@@ -874,6 +885,13 @@ static void shmem_delete_from_page_cache(struct folio *folio, void *radswap)
+ 	mapping->nrpages -= nr;
+ 	shmem_update_stats(folio, -nr);
+ 	xa_unlock_irq(&mapping->i_pages);
++#ifdef CONFIG_MEMCOMP
++	if (mc_ref.slot) {
++		if (!error)
++			memcomp_publish_cache_eviction(folio, &mc_ref);
++		memcomp_load_folio_abort(&mc_ref);
++	}
++#endif
+ 	folio_put_refs(folio, nr);
+ 	BUG_ON(error);
+ }

@@ -1,0 +1,26 @@
+--- mm/memory.c
++++ mm/memory.c
+@@ -78,6 +78,7 @@
+ #include <linux/ptrace.h>
+ #include <linux/vmalloc.h>
+ #include <linux/sched/sysctl.h>
++#include <linux/memcomp.h>
+ 
+ #include <trace/events/kmem.h>
+ 
+@@ -1674,6 +1698,15 @@ static unsigned long zap_pte_range(struct mmu_gather *tlb,
+ 				continue;
+ 			rss[MM_SWAPENTS] -= nr;
+ 			free_swap_and_cache_nr(entry, nr);
++		} else if (is_memcomp_entry(entry)) {
++			max_nr = (end - addr) / PAGE_SIZE;
++			nr = memcomp_pte_batch(pte, max_nr);
++			if (!nr)
++				nr = 1;
++			if (!should_zap_cows(details))
++				continue;
++			rss[MM_SWAPENTS] -= nr;
++			memcomp_invalidate_nr(swp_offset(entry), nr);
+ 		} else if (is_migration_entry(entry)) {
+ 			folio = pfn_swap_entry_folio(entry);
+ 			if (!should_zap_folio(details, folio))

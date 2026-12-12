@@ -6,6 +6,7 @@
  *  Swap reorganised 29.12.95, Stephen Tweedie
  */
 
+#include <linux/memcomp.h>
 #include <linux/blkdev.h>
 #include <linux/mm.h>
 #include <linux/sched/mm.h>
@@ -990,6 +991,22 @@ static void add_to_avail_list(struct swap_info_struct *p)
 	spin_unlock(&swap_avail_lock);
 }
 
+#ifdef CONFIG_MEMCOMP
+int swap_memcomp_transport_alloc(struct swap_info_struct *si)
+{
+	/* Use virtual fallback for large swap areas, just like zeromap. */
+	si->memcomp_transport = kvcalloc(BITS_TO_LONGS((unsigned long)si->max),
+					 sizeof(unsigned long), GFP_KERNEL);
+	return si->memcomp_transport ? 0 : -ENOMEM;
+}
+
+void swap_memcomp_transport_free(struct swap_info_struct *si)
+{
+	kvfree(si->memcomp_transport);
+	si->memcomp_transport = NULL;
+}
+#endif
+
 static void swap_range_free(struct swap_info_struct *si, unsigned long offset,
 			    unsigned int nr_entries)
 {
@@ -1664,6 +1681,11 @@ void swap_free_nr(swp_entry_t entry, int nr_pages)
 	struct swap_info_struct *sis;
 	unsigned long offset = swp_offset(entry);
 
+	if (is_memcomp_entry(entry)) {
+		memcomp_invalidate_nr(offset, nr_pages);
+		return;
+	}
+
 	sis = _swap_info_get(entry);
 	if (!sis)
 		return;
@@ -1927,6 +1949,11 @@ void free_swap_and_cache_nr(swp_entry_t entry, int nr)
 	struct swap_info_struct *si;
 	bool any_only_cache = false;
 	unsigned long offset;
+
+	if (is_memcomp_entry(entry)) {
+		memcomp_invalidate_nr(swp_offset(entry), nr);
+		return;
+	}
 
 	if (non_swap_entry(entry))
 		return;
@@ -2442,6 +2469,10 @@ static int try_to_unuse(unsigned int type)
 
 retry:
 	retval = shmem_unuse(type);
+	if (retval)
+		return retval;
+
+	retval = memcomp_swapoff(type);
 	if (retval)
 		return retval;
 
