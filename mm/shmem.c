@@ -891,11 +891,11 @@ static long shmem_free_swap(struct address_space *mapping,
 #else
 	free_swap_and_cache(radix_to_swp_entry(radswap));
 #endif
-#ifdef CONFIG_MEMCOMP
-	return nr_pages;
-#else
-	return 1 << order;
-#endif
+	/*
+	 * 6.6 callers treat 0 as success and non-zero as failure, so keep that
+	 * contract; nr_pages only feeds the batched free below.
+	 */
+	return 0;
 }
 
 /*
