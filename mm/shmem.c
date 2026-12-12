@@ -2016,7 +2016,9 @@ static int shmem_swapin_folio(struct inode *inode, pgoff_t index,
 	struct folio *folio = NULL;
 	swp_entry_t swap;
 	int error;
+#ifdef CONFIG_MEMCOMP
 	int nr_pages;
+#endif
 
 	VM_BUG_ON(!*foliop || !xa_is_value(*foliop));
 	swap = radix_to_swp_entry(*foliop);

@@ -493,6 +493,11 @@ void *workingset_memcomp_eviction(struct folio *folio,
 	VM_BUG_ON_FOLIO(!folio_test_locked(folio), folio);
 	return workingset_eviction_common(folio, target_memcg);
 }
+#else
+void *workingset_eviction(struct folio *folio, struct mem_cgroup *target_memcg)
+{
+	return workingset_eviction_common(folio, target_memcg);
+}
 #endif
 
 /**

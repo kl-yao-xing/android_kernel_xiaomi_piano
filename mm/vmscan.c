@@ -7548,8 +7548,8 @@ again:
 	if (reclaimable)
 		pgdat->kswapd_failures = 0;
 
-out_memcomp_writeback:
 #ifdef CONFIG_MEMCOMP
+out_memcomp_writeback:
 	if (memcomp_writeback)
 		memcomp_reclaim_writeback_end(pgdat->node_id);
 #endif
