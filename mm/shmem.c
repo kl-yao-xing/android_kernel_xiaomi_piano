@@ -873,7 +873,7 @@ static void shmem_delete_from_page_cache(struct folio *folio, void *radswap)
 static long shmem_free_swap(struct address_space *mapping,
 			    pgoff_t index, void *radswap)
 {
-	int order = xa_get_order(&mapping->i_pages, index);
+	int order __maybe_unused = xa_get_order(&mapping->i_pages, index);
 #ifdef CONFIG_MEMCOMP
 	swp_entry_t entry = radix_to_swp_entry(radswap);
 	long nr_pages = is_memcomp_entry(entry) ? 1 : 1 << order;
