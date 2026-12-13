@@ -392,7 +392,7 @@ static ssize_t thermal_sconfig_store(struct device *dev,
 static ssize_t thermal_boost_show(struct device *dev,
 				  struct device_attribute *attr, char *buf)
 {
-	return snprintf(buf, PAGE_SIZE, boost_buf);
+	return sysfs_emit(buf, "%s", boost_buf);
 }
 
 static ssize_t thermal_boost_store(struct device *dev,
@@ -400,7 +400,7 @@ static ssize_t thermal_boost_store(struct device *dev,
 				   const char *buf, size_t len)
 {
 	int ret;
-	ret = snprintf(boost_buf, BOOST_BUFFER_SIZE, buf);
+	ret = strscpy(boost_buf, buf, BOOST_BUFFER_SIZE);
 	return len;
 }
 
@@ -513,7 +513,7 @@ static ssize_t thermal_board_sensor_temp_show(struct device *dev,
 					      struct device_attribute *attr,
 					      char *buf)
 {
-	return snprintf(buf, PAGE_SIZE, board_sensor_temp);
+	return sysfs_emit(buf, "%s", board_sensor_temp);
 }
 
 static ssize_t thermal_board_sensor_temp_store(struct device *dev,
@@ -524,7 +524,7 @@ static ssize_t thermal_board_sensor_temp_store(struct device *dev,
 	int temp;
 #endif
 
-	snprintf(board_sensor_temp, BOARD__BUFFER_SIZE, buf);
+	strscpy(board_sensor_temp, buf, BOARD__BUFFER_SIZE);
 
 #if IS_ENABLED(CONFIG_XM_POWER_SUPPLY)
 	temp = simple_strtol(buf, NULL, 10);
@@ -551,14 +551,14 @@ static ssize_t thermal_ambient_sensor_temp_show(struct device *dev,
 						struct device_attribute *attr,
 						char *buf)
 {
-	return snprintf(buf, PAGE_SIZE, ambient_sensor_temp);
+	return sysfs_emit(buf, "%s", ambient_sensor_temp);
 }
 
 static ssize_t thermal_ambient_sensor_temp_store(struct device *dev,
 						 struct device_attribute *attr,
 						 const char *buf, size_t len)
 {
-	snprintf(ambient_sensor_temp, BOARD__BUFFER_SIZE, buf);
+	strscpy(ambient_sensor_temp, buf, BOARD__BUFFER_SIZE);
 	return len;
 }
 
@@ -569,14 +569,14 @@ static ssize_t thermal_board_sensor_second_temp_show(struct device *dev,
 						     struct device_attribute *attr,
 						     char *buf)
 {
-	return snprintf(buf, PAGE_SIZE, board_sensor_second_temp);
+	return sysfs_emit(buf, "%s", board_sensor_second_temp);
 }
 
 static ssize_t thermal_board_sensor_second_temp_store(struct device *dev,
 						      struct device_attribute *attr,
 						      const char *buf, size_t len)
 {
-	snprintf(board_sensor_second_temp, BOARD__BUFFER_SIZE, buf);
+	strscpy(board_sensor_second_temp, buf, BOARD__BUFFER_SIZE);
 	return len;
 }
 
@@ -588,14 +588,14 @@ static ssize_t thermal_board_sensor_other_temp_show(struct device *dev,
 						    struct device_attribute *attr,
 						    char *buf)
 {
-	return snprintf(buf, PAGE_SIZE, board_sensor_other_temp);
+	return sysfs_emit(buf, "%s", board_sensor_other_temp);
 }
 
 static ssize_t thermal_board_sensor_other_temp_store(struct device *dev,
 						     struct device_attribute *attr,
 						     const char *buf, size_t len)
 {
-	snprintf(board_sensor_other_temp, BOARD__BUFFER_SIZE, buf);
+	strscpy(board_sensor_other_temp, buf, BOARD__BUFFER_SIZE);
 	return len;
 }
 
@@ -1294,7 +1294,7 @@ static void create_thermal_message_node(void)
 		mi_thermal_dev.dev = device_create(mi_thermal_dev.class, NULL,
 						   'H', NULL,
 						   "thermal_message");
-		if (!mi_thermal_dev.dev) {
+		if (IS_ERR(mi_thermal_dev.dev)) {
 			pr_err("%s create device dev err\n", __func__);
 			return;
 		}
@@ -1348,7 +1348,7 @@ static void create_mi_powersave_node(void)
 		mi_powersave_dev.class = cls;
 		mi_powersave_dev.dev = device_create(mi_powersave_dev.class, NULL,
 						     'H', NULL, "power_save");
-		if (!mi_powersave_dev.dev) {
+		if (IS_ERR(mi_powersave_dev.dev)) {
 			pr_err("%s create device dev err\n", __func__);
 			return;
 		}
@@ -1433,7 +1433,8 @@ static void destroy_thermal_message_node(void)
 	printk(KERN_ERR "%s:destroy_thermal_message_node", __func__);
 	sysfs_remove_group(&mi_thermal_dev.dev->kobj, &mi_thermal_dev.attrs);
 	if (NULL != mi_thermal_dev.class) {
-		device_destroy(mi_thermal_dev.class, 'H');
+				device_unregister(mi_thermal_dev.dev);
+	}
 		mi_thermal_dev.class = NULL;
 	}
 }
@@ -1443,7 +1444,8 @@ static void destroy_mi_powersave_node(void)
 	printk(KERN_ERR "%s:destroy_mi_powersave_node", __func__);
 	sysfs_remove_group(&mi_powersave_dev.dev->kobj, &mi_powersave_dev.attrs);
 	if (NULL != mi_powersave_dev.class) {
-		device_destroy(mi_powersave_dev.class, 'H');
+				device_unregister(mi_powersave_dev.dev);
+	}
 		mi_powersave_dev.class = NULL;
 	}
 }
