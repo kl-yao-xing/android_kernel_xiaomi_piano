@@ -393,7 +393,9 @@ static void keyboard_early_resume_work(struct work_struct *work)
 		dbgprint(ERROR_LEVEL,
 			 "keyboard_early_resume_work: Nanosic_cache_put err:%d\n",
 			 ret);
+	mutex_lock(&gI2c_client->pm_mutex);
 	Nanosic_GPIO_sleep(true);
+	mutex_unlock(&gI2c_client->pm_mutex);
 	Nanosic_workQueue_schedule(gI2c_client->worker);
 }
 
@@ -432,8 +434,11 @@ static void keyboard_suspend_work(struct work_struct *work)
 {
 	dbgprint(ALERT_LEVEL, "keyboard_suspend_work: enter\n");
 	g_panel_status = false;
+	del_timer_sync(&gI2c_client->pm_timer);
+	mutex_lock(&gI2c_client->pm_mutex);
 	Nanosic_GPIO_sleep(false);
 	pm_relax(gI2c_client->dev);
+	mutex_unlock(&gI2c_client->pm_mutex);
 }
 
 static int xiaomi_keyboard_pm_suspend(struct device *dev)
