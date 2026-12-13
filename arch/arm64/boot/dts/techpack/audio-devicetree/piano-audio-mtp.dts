@@ -4116,7 +4116,7 @@
 				phandle = <0x206>;
 
 				mux {
-					function = "gpio66";
+					function = "gpio";
 					pins = "gpio66";
 				};
 
@@ -4132,7 +4132,7 @@
 				phandle = <0x207>;
 
 				mux {
-					function = "gpio66";
+					function = "gpio";
 					pins = "gpio66";
 				};
 
@@ -4148,7 +4148,7 @@
 				phandle = <0x208>;
 
 				mux {
-					function = "gpio84";
+					function = "gpio";
 					pins = "gpio84";
 				};
 
@@ -4164,7 +4164,7 @@
 				phandle = <0x209>;
 
 				mux {
-					function = "gpio84";
+					function = "gpio";
 					pins = "gpio84";
 				};
 
@@ -4180,7 +4180,7 @@
 				phandle = <0x20a>;
 
 				mux {
-					function = "gpio67";
+					function = "gpio";
 					pins = "gpio67";
 				};
 
@@ -4196,7 +4196,7 @@
 				phandle = <0x20b>;
 
 				mux {
-					function = "gpio67";
+					function = "gpio";
 					pins = "gpio67";
 				};
 
@@ -4212,7 +4212,7 @@
 				phandle = <0x20c>;
 
 				mux {
-					function = "gpio81";
+					function = "gpio";
 					pins = "gpio81";
 				};
 
@@ -4228,7 +4228,7 @@
 				phandle = <0x20d>;
 
 				mux {
-					function = "gpio81";
+					function = "gpio";
 					pins = "gpio81";
 				};
 
