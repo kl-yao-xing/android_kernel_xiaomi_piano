@@ -71,14 +71,14 @@ static void mca_wireless_charger_thermal_handle_limit(
 	if (!ctrl->voter_ok)
 		return;
 
+	thermal_level = info->smartchg_data.wls_super_sts ?
+				ctrl->quickchg_limit_level :
+				ctrl->limit_level;
+
 	if (thermal_level > ctrl->max_level) {
 		mca_log_err("thermal level invalid\n");
 		return;
 	}
-
-	thermal_level = info->smartchg_data.wls_super_sts ?
-				ctrl->quickchg_limit_level :
-				ctrl->limit_level;
 
 	phone_flag = thermal_level > info->wireless_phone_level ? 1 : 0;
 	mca_strategy_func_process(STRATEGY_FUNC_TYPE_QUICK_WIRELESS,

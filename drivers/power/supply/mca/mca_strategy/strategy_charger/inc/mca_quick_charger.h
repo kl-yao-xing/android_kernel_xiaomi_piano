@@ -233,18 +233,18 @@ struct mca_quick_charge_single_cp_limit_para {
 
 enum mca_quick_charge_battery_type {
 	MCA_BATTERY_TYPE_SINGLE = 0,
-	MCA_BATTERY_TYPE_SINGLE_SERIES, /* single fuelgauge, two cells in series */
-	MCA_BATTERY_TYPE_SINGLE_NUM_MAX = MCA_BATTERY_TYPE_SINGLE_SERIES,
+	MCA_BATTERY_TYPE_SINGLE_NUM_MAX = MCA_BATTERY_TYPE_SINGLE,
 	MCA_BATTERY_TYPE_PARALLEL,
 	MCA_BATTERY_TYPE_SERIES,
-	MCA_BATTERY_TYPE_MAX = MCA_BATTERY_TYPE_SERIES,
+	MCA_BATTERY_TYPE_SINGLE_SERIES, /* single fuelgauge, two cells in series */
+	MCA_BATTERY_TYPE_MAX = MCA_BATTERY_TYPE_SINGLE_SERIES,
 };
 
 enum mca_quick_charge_cp_type {
 	MCA_CP_TYPE_SINGLE = 0,
 	MCA_CP_TYPE_PARALLEL,
 	MCA_CP_TYPE_SERIES,
-	MCA_CP_TYPE_MAX = MCA_BATTERY_TYPE_SERIES,
+	MCA_CP_TYPE_MAX = MCA_CP_TYPE_SERIES,
 };
 
 enum mca_quick_charge_work_cp {

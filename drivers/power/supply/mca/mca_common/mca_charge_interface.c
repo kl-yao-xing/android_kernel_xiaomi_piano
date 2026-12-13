@@ -386,17 +386,17 @@ static ssize_t mca_charge_if_sysfs_store(struct device *dev,
 		g_battery_charging = enable;
 		return count;
 	}
-	if (info->sysfs_attr_name == MCA_CHRAGE_IF_SYSFS_SHIPMODE) {
-		strcpy(value_str, buf);
-		strcpy(type_name, "buck");
-		strcpy(user_name, "micharger");
-	} else {
-		/* reserve 2 bytes to prevent buffer overflow */
-		if (count >= (MCA_CHARGE_IF_MAX_RW_BUFF - 2)) {
-			mca_log_err("input too long\n");
-			return -EINVAL;
-		}
+	/* reserve 2 bytes to prevent buffer overflow */
+	if (count >= (MCA_CHARGE_IF_MAX_RW_BUFF - 2)) {
+		mca_log_err("input too long\n");
+		return -EINVAL;
+	}
 
+	if (info->sysfs_attr_name == MCA_CHRAGE_IF_SYSFS_SHIPMODE) {
+		strscpy(value_str, buf, sizeof(value_str));
+		strscpy(type_name, "buck", sizeof(type_name));
+		strscpy(user_name, "micharger", sizeof(user_name));
+	} else {
 		/* 3: the fields of "user type value" */
 		if (sscanf(buf, "%s %s %s", user_name, type_name, value_str) !=
 		    3) {
