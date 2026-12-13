@@ -57,9 +57,10 @@ static int qcom_reboot_reason_reboot(struct notifier_block *this,
 	struct poweroff_reason *reason;
 
 	if (!cmd) {
-		nvmem_cell_write(reboot->nvmem_cell,
-				 &reasons[RESTART_REASON_NORMAL].pon_reason,
-				 sizeof(reasons[RESTART_REASON_NORMAL].pon_reason));
+		if (reboot->nvmem_cell)
+			nvmem_cell_write(reboot->nvmem_cell,
+					 &reasons[RESTART_REASON_NORMAL].pon_reason,
+					 sizeof(reasons[RESTART_REASON_NORMAL].pon_reason));
 		return NOTIFY_OK;
 	}
 	for (reason = reasons; reason->cmd; reason++) {
@@ -74,9 +75,6 @@ static int qcom_reboot_reason_reboot(struct notifier_block *this,
 			break;
 		}
 	}
-	nvmem_cell_write(reboot->nvmem_cell,
-			&reason->pon_reason,
-			sizeof(reason->pon_reason));
 
 	return NOTIFY_OK;
 }
@@ -88,15 +86,16 @@ static int panic_prep_restart(struct notifier_block *this,
 		struct qcom_reboot_reason, panic_nb);
 	char *cmd = ptr;
 	/* BSP-Kernel@Xiaomi add for EIO mode */
-	if(!strcmp("dm-verity device corrupted",cmd)) {
-		nvmem_cell_write(reboot->nvmem_cell,
-				&reasons[RESTART_REASON_EIO].pon_reason,
-				sizeof(reasons[RESTART_REASON_EIO].pon_reason));
-	}
-	else {
-		nvmem_cell_write(reboot->nvmem_cell,
-				&reasons[RESTART_REASON_PANIC].pon_reason,
-				sizeof(reasons[RESTART_REASON_PANIC].pon_reason));
+	if (reboot->nvmem_cell) {
+		if (cmd && !strcmp("dm-verity device corrupted", cmd)) {
+			nvmem_cell_write(reboot->nvmem_cell,
+					&reasons[RESTART_REASON_EIO].pon_reason,
+					sizeof(reasons[RESTART_REASON_EIO].pon_reason));
+		} else {
+			nvmem_cell_write(reboot->nvmem_cell,
+					&reasons[RESTART_REASON_PANIC].pon_reason,
+					sizeof(reasons[RESTART_REASON_PANIC].pon_reason));
+		}
 	}
 	return NOTIFY_DONE;
 }
