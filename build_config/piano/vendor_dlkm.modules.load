@@ -15,11 +15,7 @@ gpio-mi-t1.ko
 gpio-tiantong-msc06a.ko
 pci-msm-drv.ko
 clk-scmi.ko
-evacc-tuna.ko
-debugcc-kera.ko
 debugcc-sun.ko
-debugcc-tuna.ko
-videocc-tuna.ko
 bam_dma.ko
 msm_gpi.ko
 qcom_cpuss_sleep_stats.ko
@@ -35,7 +31,6 @@ qsee_ipc_irq_bridge.ko
 glink_probe.ko
 qcom_stats.ko
 eud.ko
-llcc_perfmon.ko
 llcc_heuristics.ko
 boot_stats.ko
 tmecom-intf.ko
@@ -136,7 +131,6 @@ mca_charge_mievent.ko
 mca_workqueue.ko
 mca_qcom_smem.ko
 mca_qcom_panel.ko
-mca_ut_test.ko
 mca_platform_base.ko
 mca_platform_fg_ic_ops.ko
 mca_platform_buckchg_class.ko
@@ -223,7 +217,6 @@ nvmem_qfprom.ko
 rsmc_driver.ko
 dump_display.ko
 mi_stack.ko
-mi_ubt_test.ko
 bootmonitor.ko
 mi_trace.ko
 swinfo.ko
@@ -340,7 +333,6 @@ msm-mmrm.ko
 spcom.ko
 spss_utils.ko
 synx-driver.ko
-ipclite_test.ko
 msm_video.ko
 msm_kgsl.ko
 nanosic_driver.ko
