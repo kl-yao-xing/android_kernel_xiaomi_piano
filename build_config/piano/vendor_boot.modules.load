@@ -1,6 +1,5 @@
 gh_arm_drv.ko
 sched-walt.ko
-zsmalloc.ko
 cpq.ko
 qcom-pdc.ko
 phy-qcom-ufs.ko
@@ -63,7 +62,6 @@ msm_dma_iommu_mapping.ko
 qcom_iommu_util.ko
 iommu-logger.ko
 qti-regmap-debugfs.ko
-zram.ko
 ntsync.ko
 hwid.ko
 qcom-spmi-pmic.ko
