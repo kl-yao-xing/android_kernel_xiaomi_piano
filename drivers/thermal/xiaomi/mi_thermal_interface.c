@@ -1433,8 +1433,7 @@ static void destroy_thermal_message_node(void)
 	printk(KERN_ERR "%s:destroy_thermal_message_node", __func__);
 	sysfs_remove_group(&mi_thermal_dev.dev->kobj, &mi_thermal_dev.attrs);
 	if (NULL != mi_thermal_dev.class) {
-				device_unregister(mi_thermal_dev.dev);
-	}
+		device_unregister(mi_thermal_dev.dev);
 		mi_thermal_dev.class = NULL;
 	}
 }
@@ -1444,8 +1443,7 @@ static void destroy_mi_powersave_node(void)
 	printk(KERN_ERR "%s:destroy_mi_powersave_node", __func__);
 	sysfs_remove_group(&mi_powersave_dev.dev->kobj, &mi_powersave_dev.attrs);
 	if (NULL != mi_powersave_dev.class) {
-				device_unregister(mi_powersave_dev.dev);
-	}
+		device_unregister(mi_powersave_dev.dev);
 		mi_powersave_dev.class = NULL;
 	}
 }
