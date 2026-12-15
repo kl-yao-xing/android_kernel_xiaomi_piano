@@ -1935,12 +1935,20 @@ static bool try_to_unmap_one(struct folio *folio, struct vm_area_struct *vma,
 				goto discard;
 			}
 
-			if (swap_duplicate(entry) < 0) {
+			if (reserved) {
+				if (!memcomp_entry_get(swp_offset(entry))) {
+					set_pte_at(mm, address, pvmw.pte, pteval);
+					goto walk_abort;
+				}
+			} else if (swap_duplicate(entry) < 0) {
 				set_pte_at(mm, address, pvmw.pte, pteval);
 				goto walk_abort;
 			}
 			if (arch_unmap_one(mm, vma, address, pteval) < 0) {
-				swap_free(entry);
+				if (reserved)
+					memcomp_invalidate(swp_offset(entry));
+				else
+					swap_free(entry);
 				set_pte_at(mm, address, pvmw.pte, pteval);
 				goto walk_abort;
 			}

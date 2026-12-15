@@ -1683,6 +1683,15 @@ static unsigned long zap_pte_range(struct mmu_gather *tlb,
 			if (bypass)
 				goto skip;
 			free_swap_and_cache_nr(entry, nr);
+		} else if (is_memcomp_entry(entry)) {
+			max_nr = (end - addr) / PAGE_SIZE;
+			nr = memcomp_pte_batch(pte, max_nr);
+			if (!nr)
+				nr = 1;
+			if (!should_zap_cows(details))
+				continue;
+			rss[MM_SWAPENTS] -= nr;
+			memcomp_invalidate_nr(swp_offset(entry), nr);
 		} else if (is_migration_entry(entry)) {
 			folio = pfn_swap_entry_folio(entry);
 			if (!should_zap_folio(details, folio))

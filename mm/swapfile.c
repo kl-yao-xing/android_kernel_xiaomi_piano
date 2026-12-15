@@ -1037,6 +1037,9 @@ static void swap_range_free(struct swap_info_struct *si, unsigned long offset,
 			swap_slot_free_notify(si->bdev, offset);
 		offset++;
 	}
+#ifdef CONFIG_MEMCOMP
+	swap_memcomp_transport_clear(si, begin, nr_entries);
+#endif
 	clear_shadow_from_swap_cache(si->type, begin, end);
 }
 
@@ -2952,6 +2955,10 @@ SYSCALL_DEFINE1(swapoff, const char __user *, specialfile)
 	free_percpu(p->cluster_next_cpu);
 	p->cluster_next_cpu = NULL;
 	vfree(swap_map);
+#ifdef CONFIG_MEMCOMP
+	/* Device users and scans have drained; SWP_USED still prevents reuse. */
+	swap_memcomp_transport_free(p);
+#endif
 	kvfree(cluster_info);
 	/* Destroy swap account information */
 	swap_cgroup_swapoff(p->type);
@@ -3530,6 +3537,13 @@ SYSCALL_DEFINE2(swapon, const char __user *, specialfile, int, swap_flags)
 		goto bad_swap_unlock_inode;
 	}
 
+#ifdef CONFIG_MEMCOMP
+	/* si->max is final; allocate before enable_swap_info publishes the device. */
+	error = swap_memcomp_transport_alloc(p);
+	if (error)
+		goto bad_swap_unlock_inode;
+#endif
+
 	if (p->bdev && bdev_stable_writes(p->bdev))
 		p->flags |= SWP_STABLE_WRITES;
 
@@ -3701,6 +3715,10 @@ bad_swap:
 	inode = NULL;
 	destroy_swap_extents(p);
 	swap_cgroup_swapoff(p->type);
+#ifdef CONFIG_MEMCOMP
+	/* Clear the pointer before flags allow alloc_swap_info to reuse this si. */
+	swap_memcomp_transport_free(p);
+#endif
 	spin_lock(&swap_lock);
 	p->swap_file = NULL;
 	p->flags = 0;

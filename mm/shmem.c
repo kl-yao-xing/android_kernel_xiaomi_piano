@@ -857,12 +857,28 @@ static void shmem_delete_from_page_cache(struct folio *folio, void *radswap)
 
 	xa_lock_irq(&mapping->i_pages);
 	error = shmem_replace_entry(mapping, folio->index, folio, radswap);
+#ifdef CONFIG_MEMCOMP
+	if (!error) {
+		swp_entry_t entry = radix_to_swp_entry(radswap);
+
+		/* Publish ownership before any reader can remove this shadow. */
+		if (is_memcomp_entry(entry) && !swp_offset(entry))
+			memcomp_publish_cache_zero();
+	}
+#endif
 	trace_android_vh_shmem_mod_shmem(folio->mapping, -nr);
 	folio->mapping = NULL;
 	mapping->nrpages -= nr;
 	__lruvec_stat_mod_folio(folio, NR_FILE_PAGES, -nr);
 	__lruvec_stat_mod_folio(folio, NR_SHMEM, -nr);
 	xa_unlock_irq(&mapping->i_pages);
+#ifdef CONFIG_MEMCOMP
+	if (mc_ref.slot) {
+		if (!error)
+			memcomp_publish_cache_eviction(folio, &mc_ref);
+		memcomp_load_folio_abort(&mc_ref);
+	}
+#endif
 	folio_put(folio);
 	BUG_ON(error);
 }

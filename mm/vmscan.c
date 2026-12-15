@@ -2099,6 +2099,7 @@ static unsigned int shrink_folio_list(struct list_head *folio_list,
 		.busy.folios = LIST_HEAD_INIT(mc_deferred.busy.folios),
 		.source = current_is_kswapd() ? MEMCOMP_RECLAIM_KSWAPD :
 						MEMCOMP_RECLAIM_DIRECT,
+		.target_memcg = sc->target_mem_cgroup,
 		.free_folios = &free_folios,
 		.ret_folios = &ret_folios,
 		.stat = stat,
@@ -2769,8 +2770,23 @@ activate_locked:
 			count_memcg_folio_events(folio, PGACTIVATE, nr_pages);
 		}
 keep_locked:
+#ifdef CONFIG_MEMCOMP
+		memcomp_reclaim_ctx_put(memcomp_ctx);
+		memcomp_ctx = NULL;
+		if (memcomp_stored) {
+			memcomp_finish_fail(folio, nr_pages);
+			memcomp_stored = false;
+		}
+#endif
 		folio_unlock(folio);
 keep:
+#ifdef CONFIG_MEMCOMP
+		/*
+		 * A folio stored above is neither dirty nor in need of
+		 * release, so it only leaves through keep_locked.
+		 */
+		VM_WARN_ON_ONCE_FOLIO(memcomp_stored, folio);
+#endif
 		trace_android_vh_adjust_nr_reclaimed(folio, &nr_reclaimed);
 		if (!bypass)
 			list_add(&folio->lru, &ret_folios);
@@ -3729,8 +3745,14 @@ static void get_scan_count(struct lruvec *lruvec, struct scan_control *sc,
 	enum lru_list lru;
 	bool balance_anon_file_reclaim = false;
 
+#ifdef CONFIG_MEMCOMP
+	/* If we have no swap/memcomp backing, do not scan anon folios. */
+	if ((!sc->may_swap && !memcomp_available()) ||
+	    !can_reclaim_anon_pages(memcg, pgdat->node_id, sc)) {
+#else
 	/* If we have no swap space, do not bother scanning anon folios. */
 	if (!sc->may_swap || !can_reclaim_anon_pages(memcg, pgdat->node_id, sc)) {
+#endif
 		scan_balance = SCAN_FILE;
 		goto out;
 	}
@@ -4009,11 +4031,21 @@ static int get_swappiness(struct lruvec *lruvec, struct scan_control *sc)
 	struct mem_cgroup *memcg = lruvec_memcg(lruvec);
 	struct pglist_data *pgdat = lruvec_pgdat(lruvec);
 
+#ifdef CONFIG_MEMCOMP
+	if (!sc->may_swap && !memcomp_available())
+#else
 	if (!sc->may_swap)
+#endif
 		return 0;
 
+#ifdef CONFIG_MEMCOMP
+	if (!memcomp_available() &&
+	    !can_demote(pgdat->node_id, sc) &&
+	    mem_cgroup_get_nr_swap_pages(memcg) < MIN_LRU_BATCH)
+#else
 	if (!can_demote(pgdat->node_id, sc) &&
 	    mem_cgroup_get_nr_swap_pages(memcg) < MIN_LRU_BATCH)
+#endif
 		return 0;
 
 	swappiness = sc_swappiness(sc, memcg);
