@@ -112,6 +112,7 @@ static const struct hid_device_id xiaomi_devices[] = {
 	{ HID_BLUETOOTH_DEVICE(USB_VENDOR_ID_XIAOMI, USB_DEVICE_ID_MI_SILENT_MOUSE) },
 	{ HID_BLUETOOTH_DEVICE(BT_VENDOR_ID_XIAOMI_PEN, BT_DEVICE_ID_XIAOMI_FOCUS_PEN) },
 	{ HID_BLUETOOTH_DEVICE(BT_VENDOR_ID_XIAOMI_PEN, BT_DEVICE_ID_XIAOMI_FOCUS_PEN_PRO) },
+	{ HID_BLUETOOTH_DEVICE(BT_VENDOR_ID_XIAOMI_PEN, BT_DEVICE_ID_XIAOMI_FOCUS_PEN_PRO_POCO) },
 	{ }
 };
 MODULE_DEVICE_TABLE(hid, xiaomi_devices);
@@ -126,4 +127,4 @@ module_hid_driver(xiaomi_driver);
 
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("Ilya Skriblovsky <IlyaSkriblovsky@gmail.com>");
-MODULE_DESCRIPTION("Fixing side buttons of Xiaomi Mi Silent Mouse");
+MODULE_DESCRIPTION("HID driver for Xiaomi Mi Silent Mouse and Focus Pen");
